@@ -1,0 +1,14 @@
+{
+  "name": "figma-free-mcp",
+  "version": "3.0.0",
+  "private": true,
+  "description": "FF_MCP · A local MCP bridge for Figma Design",
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "build": "node setup.cjs --build-only",
+    "start": "node server.cjs",
+    "test": "node test.cjs"
+  }
+}

@@ -1,0 +1,393 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>FF_MCP</title>
+<style>
+:root {
+  color-scheme: light;
+  --surface: var(--figma-color-bg, #fff);
+  --ink: var(--figma-color-text, #1e1e1e);
+  --subtle: var(--figma-color-text-secondary, #626262);
+  --line: var(--figma-color-border, #e6e6e6);
+  --group: var(--figma-color-bg-secondary, #f5f5f5);
+  --hover: var(--figma-color-bg-hover, #f2f2f2);
+  --brand: var(--figma-color-bg-brand, #0d99ff);
+  --danger: var(--figma-color-bg-danger, #f24822);
+}
+.figma-dark {
+  color-scheme: dark;
+  --surface: var(--figma-color-bg, #2c2c2c);
+  --ink: var(--figma-color-text, #fff);
+  --subtle: var(--figma-color-text-secondary, #b3b3b3);
+  --line: var(--figma-color-border, #444);
+  --group: var(--figma-color-bg-secondary, #383838);
+  --hover: var(--figma-color-bg-hover, #383838);
+}
+* { box-sizing: border-box }
+[hidden] { display: none !important }
+body {
+  margin: 0;
+  background: var(--surface);
+  color: var(--ink);
+  font: 11px/16px Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  -webkit-font-smoothing: antialiased;
+  user-select: none;
+}
+button, input { margin: 0; cursor: pointer; font: inherit; color: inherit; background: none; border: 0; padding: 0 }
+:focus-visible { outline: 2px solid var(--figma-color-border-selected, var(--brand)); outline-offset: 2px }
+button:disabled, input:disabled { cursor: default }
+svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 1.4; stroke-linecap: round; stroke-linejoin: round; flex-shrink: 0 }
+.row, label, button { display: flex; align-items: center }
+header { height: 78px; padding: 13px 16px; border-bottom: 1px solid var(--line) }
+.status { height: 24px; gap: 8px }
+#dot { background: var(--figma-color-bg-warning, #ffcd29); width: 7px; height: 7px; border-radius: 50%; margin-left: 1px }
+#dot[data-tone="on"] { background: var(--figma-color-bg-success, #14ae5c) }
+#dot[data-tone="busy"] { background: var(--brand) }
+#dot[data-tone="off"] { background: var(--figma-color-icon-secondary, #888) }
+#state { font-size: 12px; font-weight: 600 }
+.endpoint { color: var(--subtle); font: 10px/16px "SF Mono", Consolas, monospace }
+#languages { margin-left: auto; padding: 2px; background: var(--group); border-radius: 6px; gap: 2px }
+#languages button { color: var(--subtle); font-size: 10px; height: 20px; width: 28px; justify-content: center; border-radius: 4px; font-weight: 500 }
+#languages button:hover { color: var(--ink) }
+#languages button[aria-pressed=true] { background: var(--surface); color: var(--ink); box-shadow: 0 1px 3px #0001 }
+.location { gap: 6px; height: 20px; margin-top: 7px; color: var(--subtle) }
+.location svg { width: 14px; height: 14px }
+#page { color: var(--ink); max-width: 48%; flex-shrink: 0 }
+.truncate { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; min-width: 0 }
+.location .chevron { width: 10px; height: 10px; stroke-width: 2 }
+section { height: 180px; padding: 8px 16px; border-bottom: 1px solid var(--line) }
+.heading { height: 28px; justify-content: space-between }
+h1, h2 { margin: 0; font-size: 12px; font-weight: 600 }
+#access, #remaining { color: var(--subtle) }
+label { margin: 0 -8px; padding: 0 8px; height: 34px; border-radius: 6px; cursor: pointer; gap: 10px; font-size: 12px }
+label svg, .activity svg { color: var(--figma-color-icon-secondary, var(--subtle)) }
+label:hover { background: var(--hover) }
+label:has(input:disabled) { cursor: default; opacity: .48; background: none }
+input[role=switch] {
+  appearance: none;
+  margin-left: auto;
+  width: 26px;
+  height: 16px;
+  background: var(--figma-color-icon-tertiary, #909090);
+  border-radius: 8px;
+  padding: 2px;
+}
+input[role=switch]::after {
+  content: "";
+  display: block;
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: white;
+  box-shadow: 0 1px 2px #0002;
+}
+input:checked { background: var(--brand) }
+input:checked::after { transform: translateX(10px) }
+@media (prefers-reduced-motion:no-preference) {
+  input[role=switch]::after { transition: transform 110ms ease }
+}
+footer { height: 92px; padding: 12px 16px 16px }
+.activity { height: 20px; gap: 8px; color: var(--subtle); margin-bottom: 12px }
+.activity svg { width: 14px; height: 14px; margin-left: 1px }
+.activity[data-error=true] { color: var(--figma-color-text-danger, var(--subtle)) }
+.actions { gap: 8px }
+.actions button { gap: 6px; flex: 1; justify-content: center; font-weight: 500; border-radius: 7px; height: 32px; border: 1px solid var(--line) }
+.actions button:hover { background: var(--hover) }
+.actions button:disabled { opacity: .5 }
+.actions button:active { opacity: .85 }
+.actions .primary { color: var(--figma-color-text-onbrand, #fff); border: none; background: var(--brand) }
+.actions .primary:hover { background: var(--figma-color-bg-brand-hover, #007be5) }
+.actions .danger { color: var(--figma-color-text-ondanger, #fff); border: none; background: var(--danger) }
+.actions .danger:hover { background: var(--figma-color-bg-danger-hover, #dc3412) }
+#confirm { height: 272px; padding: 18px 16px 16px; display: flex; flex-direction: column; gap: 12px }
+#confirm h2 { font-size: 14px; line-height: 20px }
+#summary { overflow: auto; overflow-wrap: anywhere; white-space: pre-wrap; user-select: text; padding: 10px; flex: 1; background: var(--group); border-radius: 6px }
+#remaining { font-variant-numeric: tabular-nums }
+</style>
+</head>
+<body>
+<header>
+  <div class="row status">
+    <span id="dot"></span>
+    <span id="state" role="status" class="truncate"></span>
+    <span class="endpoint">localhost:17174</span>
+    <div class="row" id="languages" role="group" aria-label="Language / Язык">
+      <button id="ru" lang="ru" aria-label="Русский">RU</button>
+      <button id="en" lang="en" aria-label="English">EN</button>
+    </div>
+  </div>
+  <div class="row location" id="location">
+    <svg viewBox="0 0 18 18" aria-hidden="true"><path d="M5 2h5l4 4v9a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V3a1 1 0 0 1 1-1ZM10 2v4h4"/></svg>
+    <bdi id="file" class="truncate"></bdi>
+    <svg class="chevron" viewBox="0 0 18 18" aria-hidden="true"><path d="m6 3 6 6-6 6"/></svg>
+    <bdi id="page" class="truncate"></bdi>
+  </div>
+</header>
+<main id="controls">
+  <section>
+    <div class="row heading"><h1 data-i18n="permissions"></h1><span id="access"></span></div>
+    <label>
+      <svg viewBox="0 0 18 18" aria-hidden="true"><rect x="2.5" y="2.5" width="13" height="13" rx="3"/><path d="M6 9h6M9 6v6"/></svg>
+      <span data-i18n="write"></span><input id="write" type="checkbox" role="switch">
+    </label>
+    <label>
+      <svg viewBox="0 0 18 18" aria-hidden="true"><path d="m3 12 9.5-9.5a1.4 1.4 0 0 1 2 0l1 1a1.4 1.4 0 0 1 0 2L6 15l-4 1zM11 4l3 3"/></svg>
+      <span data-i18n="existing"></span><input id="existing" type="checkbox" role="switch">
+    </label>
+    <label>
+      <svg viewBox="0 0 18 18" aria-hidden="true"><path d="m9 1 3 3-3 3-3-3zM4 6l3 3-3 3-3-3zM14 6l3 3-3 3-3-3zM9 11l3 3-3 3-3-3z"/></svg>
+      <span data-i18n="resources"></span><input id="resources" type="checkbox" role="switch">
+    </label>
+    <label>
+      <svg viewBox="0 0 18 18" aria-hidden="true"><path d="M2 5h14M4 5l.8 9.5A1.6 1.6 0 0 0 6.4 16h5.2a1.6 1.6 0 0 0 1.6-1.5L14 5M6.5 5V2.5h5V5M7.5 8v5M10.5 8v5"/></svg>
+      <span data-i18n="remove"></span><input id="remove" type="checkbox" role="switch">
+    </label>
+  </section>
+  <footer>
+    <div class="row activity" id="activity">
+      <svg viewBox="0 0 18 18" aria-hidden="true"><path d="M1 9h4l3-6 3 12 2-6h4"/></svg>
+      <span id="last" aria-live="polite" class="truncate"></span>
+    </div>
+    <div class="row actions">
+      <button id="close" data-i18n="close"></button>
+      <button id="pause" class="primary">
+        <svg viewBox="0 0 18 18" aria-hidden="true"><path id="pauseIcon" stroke="none" fill="currentColor"/></svg>
+        <span id="pauseLabel"></span>
+      </button>
+    </div>
+  </footer>
+</main>
+<div role="alertdialog" aria-labelledby="question" aria-describedby="summary" id="confirm" hidden>
+  <h2 id="question" data-i18n="question"></h2>
+  <div id="summary" dir="auto" tabindex="0"></div>
+  <div id="remaining"></div>
+  <div class="row actions">
+    <button id="cancel" data-i18n="cancel"></button>
+    <button id="approve" class="danger" data-i18n="approve"></button>
+  </div>
+</div>
+<script>
+'use strict';
+const defaults = @@DEFAULT_POLICY@@;
+const $ = id => document.getElementById(id);
+const words = {
+  ru: {
+    connecting:'Подключение', waiting:'Жду MCP', busy:'В работе', on:'Подключено',
+    off:'На паузе', changed:'Другая страница', taken:'Занято', checking:'Подтверждение',
+    permissions:'Доступ', read:'Чтение включено', readonly:'Только чтение', blocked:'Приостановлен',
+    write:'Создавать и менять новые слои', existing:'Править исходные слои',
+    resources:'Менять стили и переменные файла', remove:'Удалять с подтверждением',
+    pause:'Пауза', resume:'Продолжить', close:'Отключить', question:'Подтвердить удаление?',
+    cancel:'Отмена', approve:'Удалить', countdown:'Автоотмена через ', seconds:' с',
+    start:'Подключите MCP в приложении', idle:'Ожидание команды', restart:'Откройте плагин на нужной странице',
+    conflict:'Закройте FF_MCP в другом файле', reset:'Расширенные права сброшены',
+    status:'Страница прочитана', inspect:'Слои прочитаны', export_png:'PNG готов', create:'Фрейм создан',
+    append:'Слой добавлен', update:'Слой обновлён', removeDone:'Удаление выполнено',
+    complete:'Выполнено', unknown:'Проверьте результат перед повтором', expired:'Время подтверждения истекло'
+  },
+  en: {
+    connecting:'Connecting', waiting:'Waiting for MCP', busy:'Working', on:'Connected',
+    off:'Paused', changed:'Page changed', taken:'Busy', checking:'Confirm action',
+    permissions:'Permissions', read:'Read access on', readonly:'Read only', blocked:'Suspended',
+    write:'Create and edit new layers', existing:'Edit existing layers',
+    resources:'Edit file styles and variables', remove:'Delete with confirmation',
+    pause:'Pause', resume:'Resume', close:'Disconnect', question:'Confirm deletion?',
+    cancel:'Cancel', approve:'Delete', countdown:'Automatic cancellation in ', seconds:' s',
+    start:'Connect MCP in your app', idle:'Waiting for a command', restart:'Reopen the plugin on the intended page',
+    conflict:'Close FF_MCP in the other file', reset:'Extra permissions reset',
+    status:'Page read', inspect:'Layers read', export_png:'PNG ready', create:'Frame created',
+    append:'Layer added', update:'Layer updated', removeDone:'Deletion complete',
+    complete:'Done', unknown:'Check the result before retrying', expired:'Confirmation timed out'
+  }
+};
+const sid = () => Array.from(crypto.getRandomValues(new Uint8Array(16)), b => b.toString(16).padStart(2,'0')).join('');
+const channel = sid();
+const msg = (kind, data = {}) => parent.postMessage({pluginMessage:{kind,channel,...data}}, '*');
+const nap = t => new Promise(resolve => setTimeout(resolve, t));
+const keys = ['write','existing','resources','remove'];
+let lang = defaults.lang === 'ru' ? 'ru' : 'en';
+let paused = false, changed = false, active = false, session = sid(), inFlight = null, controller = null;
+let state = 'connecting', activity = 'idle', errorText = '', pending = null, ticker = null;
+const t = key => words[lang][key];
+function policy() {
+  const permissions = {};
+  for (const key of keys) permissions[key] = !paused && $('write').checked && $(key).checked;
+  return permissions;
+}
+function setActivity(key, text = '') {
+  activity = key;
+  errorText = String(text).slice(0,600);
+  $('activity').dataset.error = String(!!errorText || key === 'unknown');
+  $('last').textContent = errorText || t(key);
+  $('last').title = $('last').textContent;
+}
+function setState(key) {
+  state = key;
+  $('state').textContent = t(key);
+  $('dot').dataset.tone = ['on','busy','off'].includes(key) ? key : 'wait';
+  $('access').textContent = t(paused ? 'blocked' : $('write').checked ? 'read' : 'readonly');
+}
+function sync() {
+  for (const key of keys) {
+    if (key !== 'write' && (paused || !$('write').checked)) $(key).checked = false;
+    $(key).disabled = paused || (key !== 'write' && !$('write').checked);
+  }
+  $('pause').disabled = changed;
+  $('pauseLabel').textContent = t(paused ? 'resume' : 'pause');
+  $('pauseIcon').setAttribute('d', paused ? 'M5 3l10 6-10 6z' : 'M5 3h3v12H5zM10 3h3v12h-3z');
+  setState(state);
+}
+function translate(code) {
+  document.documentElement.lang = lang = code;
+  for (const language of ['ru','en']) $(language).setAttribute('aria-pressed',String(language === lang));
+  for (const el of document.querySelectorAll('[data-i18n]')) el.textContent = t(el.dataset.i18n);
+  sync();
+  setActivity(activity,errorText);
+  if (pending) countdown();
+}
+function hideConfirm() {
+  clearInterval(ticker);
+  pending = null;
+  $('confirm').hidden = true;
+  $('controls').hidden = false;
+  $('summary').textContent = '';
+}
+function decide(allow) {
+  if (!pending) return;
+  const {id,deadline} = pending;
+  hideConfirm();
+  msg('decision',{id,allow:allow && Date.now() < deadline && !paused && !changed});
+  setState('busy');
+  $('pause').focus();
+}
+function countdown() {
+  if (!pending) return;
+  const left = Math.ceil((pending.deadline - Date.now())/1000);
+  if (left <= 0) { decide(false); setActivity('expired'); return; }
+  $('remaining').textContent = t('countdown') + left + t('seconds');
+}
+function ask(m) {
+  if (pending || !inFlight || m.id !== inFlight.id || inFlight.asked) return;
+  inFlight.asked = true;
+  if (!policy().remove || changed || typeof m.summary !== 'string' || !m.summary.trim() || m.summary.length > 6000) {
+    msg('decision',{id:m.id,allow:false});
+    return;
+  }
+  pending = {id:m.id,deadline:Math.min(inFlight.expires - 500, Date.now()+20000)};
+  $('summary').textContent = m.summary;
+  $('controls').hidden = true;
+  $('confirm').hidden = false;
+  setState('checking');
+  $('cancel').focus();
+  ticker = setInterval(countdown,250);
+  countdown();
+}
+function pause(value) {
+  if (pending) decide(false);
+  paused = value;
+  sync();
+  msg('pause',{value});
+  msg('policy',{policy:policy()});
+  if (controller) controller.abort();
+  if (value) {
+    session = sid();
+    setState(changed ? 'changed' : 'off');
+    setActivity(changed ? 'restart' : 'reset');
+  } else {
+    setState('connecting');
+    setActivity('idle');
+  }
+}
+for (const key of keys) {
+  $(key).checked = defaults[key] === true;
+  $(key).onchange = () => {
+    sync();
+    msg('policy',{policy:policy()});
+  };
+}
+for (const code of ['ru','en']) $(code).onclick = () => translate(code);
+$('pause').onclick = () => pause(!paused);
+$('close').onclick = () => { pause(true); msg('stop'); };
+$('cancel').onclick = () => decide(false);
+$('approve').onclick = () => decide(true);
+document.addEventListener('keydown', e => {
+  if (pending && e.key === 'Escape') { e.preventDefault(); decide(false); }
+});
+async function post(route,payload) {
+  controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(),14500);
+  try {
+    const r = await fetch('http://localhost:17174/' + route,{
+      method:'POST', cache:'no-store', credentials:'omit', redirect:'error', referrerPolicy:'no-referrer',
+      signal:controller.signal, headers:{'Content-Type':'application/json','Authorization':'Bearer @@LOCAL_PLUGIN_KEY@@'},
+      body:JSON.stringify(payload)
+    });
+    if (!r.ok) throw Error('HTTP ' + r.status);
+    return await r.json();
+  } finally { clearTimeout(timer); controller = null; }
+}
+async function loop() {
+  while (!changed) {
+    if (paused) { await nap(250); continue; }
+    const current = session;
+    try {
+      const data = await post('poll',{session:current});
+      if (paused || current !== session) continue;
+      if (state === 'taken' || state === 'waiting') setActivity('idle');
+      setState('on');
+      if (!data.job) continue;
+      const job = data.job;
+      if (job.session !== current || !Number.isFinite(job.expires) || job.expires < Date.now()) continue;
+      setState('busy');
+      const reply = await new Promise(resolve => {
+        const timer = setTimeout(() => {
+          if (pending) decide(false);
+          resolve({id:job.id,error:'Timed out. Inspect before repeating.'});
+        },25500);
+        inFlight = {id:job.id,expires:job.expires,done:d => { clearTimeout(timer); resolve(d); }};
+        msg('request',{job});
+      });
+      inFlight = null;
+      hideConfirm();
+      if (!paused && current === session) {
+        const key = ['status','inspect','export_png','create','append','update','remove'].includes(job.tool)
+          ? (job.tool === 'remove' ? 'removeDone' : job.tool) : 'complete';
+        setActivity(key,reply.error || '');
+        setState('on');
+      }
+      await post('reply',{session:current,id:job.id,value:reply.value,error:reply.error});
+    } catch (e) {
+      if (paused || current !== session) continue;
+      const occupied = e.message === 'HTTP 409';
+      setState(occupied ? 'taken' : 'waiting');
+      setActivity(occupied ? 'conflict' : 'start');
+      await nap(1800);
+    }
+  }
+}
+window.onmessage = event => {
+  // Figma Desktop relays from another frame. Verify the per-launch channel below.
+  const m = event.data && event.data.pluginMessage;
+  if (!m || m.channel !== channel) return;
+  if (m.kind === 'ready' && !active) {
+    active = true;
+    $('file').textContent = m.file;
+    $('page').textContent = m.page;
+    $('location').title = m.file + ' / ' + m.page;
+    loop();
+  } else if (m.kind === 'changed') {
+    changed = true;
+    pause(true);
+  } else if (m.kind === 'confirm') {
+    ask(m);
+  } else if (m.kind === 'done' && inFlight && inFlight.id === m.id) {
+    inFlight.done(m);
+  }
+};
+translate(lang);
+msg('init',{policy:policy(),lang});
+</script>
+</body>
+</html>
